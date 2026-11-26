@@ -104,13 +104,18 @@
       </dl>
     </section>
 
+    <figure class="cs-cover rv">
+      <img src="assets/covers/${p.id}.webp" srcset="assets/covers/${p.id}-sm.webp 1200w, assets/covers/${p.id}.webp 2000w" sizes="(max-width: 900px) 100vw, 1200px" width="2000" height="1250" alt="${p.t} cover" fetchpriority="high" decoding="async">
+      <figcaption class="mono">Fig. 01 — Cover</figcaption>
+    </figure>
+
     <section class="cs-film${p.tall ? ' tall' : ''}" id="film">
       <div class="film-frame">
         <video src="assets/video/${p.id}.mp4" poster="${p.poster}" muted loop playsinline autoplay preload="auto" aria-label="${p.t} film"></video>
         <button class="film-btn mono" type="button" aria-label="Pause the film"><span>Pause</span></button>
       </div>
       ${p.tall ? `<div class="film-notes l">${p.features.slice(0, 2).map((f, i) => `<p class="rv"><b class="mono">0${i + 1}</b>${f[0]}</p>`).join('')}</div><div class="film-notes r">${p.features.slice(2, 4).map((f, i) => `<p class="rv"><b class="mono">0${i + 3}</b>${f[0]}</p>`).join('')}</div>` : ''}
-      <p class="mono film-cap">Fig. 01 — ${p.tall ? 'The app, recorded on a real phone' : 'Pitch film'}</p>
+      <p class="mono film-cap">Fig. 02 — ${p.tall ? 'The app, recorded on a real phone' : 'Pitch film'}</p>
     </section>
 
     <section class="cs-stats">${p.stats.map(s => `<div class="stat rv"><b data-count="${s[0]}" data-suffix="${s[1]}">0${s[1]}</b><span>${s[2]}</span></div>`).join('')}</section>
@@ -141,13 +146,13 @@
 
     <section class="cs-gallery">
       <p class="mono sec-no rv">06 — Sheets</p>
-      <div class="strip${p.tall ? ' tall' : ''} dev-${p.device}" tabindex="0" aria-label="Gallery, scroll sideways">${p.gallery.map((g, i) => `<figure class="rv"><img src="${img(g[0])}" alt="${g[1]}" loading="lazy"><figcaption class="mono"><b>Fig. 0${i + 2}</b> ${g[1]}</figcaption></figure>`).join('')}</div>
+      <div class="strip${p.tall ? ' tall' : ''} dev-${p.device}" tabindex="0" aria-label="Gallery, scroll sideways">${p.gallery.map((g, i) => `<figure class="rv"><img src="${img(g[0])}" alt="${g[1]}" loading="lazy"><figcaption class="mono"><b>Fig. 0${i + 3}</b> ${g[1]}</figcaption></figure>`).join('')}</div>
     </section>
 
     <a class="cs-next" href="projects.html?p=${next.id}" data-go>
       <span class="mono">Next project</span>
       <span class="next-title">${next.full || next.t} <i>&rarr;</i></span>
-      <span class="next-media"><img src="${next.poster}" alt="" loading="lazy"></span>
+      <span class="next-media"><img src="assets/covers/${next.id}-sm.webp" alt="" loading="lazy" decoding="async"></span>
     </a>
     <p class="cs-all"><a class="mono" href="projects.html" data-go>All projects</a></p>`;
 
