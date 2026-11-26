@@ -73,7 +73,7 @@
       <p class="lede rv">Three builds, each one started as a drawing. Pick one to see it in detail.</p>
       <div class="pcards">${P.map((x, i) => `
         <a class="pcard rv${x.tall ? ' tall' : ''}" href="projects.html?p=${x.id}" data-go>
-          <span class="pc-media"><img src="${x.poster}" alt="" loading="lazy"><video src="assets/video/${x.id}.mp4" muted loop playsinline preload="none"></video></span>
+          <span class="pc-media"><img src="assets/covers/${x.id}-sm.webp" srcset="assets/covers/${x.id}-sm.webp 1200w, assets/covers/${x.id}.webp 2000w" sizes="(max-width: 900px) 94vw, 50vw" alt="" loading="lazy" decoding="async"><video src="assets/video/${x.id}.mp4" muted loop playsinline preload="none"></video></span>
           <span class="pc-text">
             <span class="mono pc-no">${x.no} · ${x.kind} · ${x.year}</span>
             <span class="pc-title">${x.t}</span>

@@ -581,3 +581,22 @@ body.home { background: #07080A; }
   .how-panels { min-height: 128px; }
   .how-panels li > p:last-child { font-size: .9rem; }
 }
+
+/* ================= work plates: one size for every card, centred with room around it =================
+   The cover sets the width (never taller than ~78% of the screen); home.js gives all three the tallest one's height. */
+@media (min-width: 1001px) {
+  .plates { --pp: clamp(12px, 1.2vw, 16px); --sg: clamp(22px, 3vw, 44px); --pr: clamp(20px, 2.4vw, 34px); gap: 18vh; }
+  .plate-wrap { top: max(28px, calc((100vh - var(--ph, 600px)) / 2)); }
+  .plate { grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); align-items: center; gap: var(--sg);
+    min-height: var(--ph, 0px); max-width: calc((78vh - var(--pp) * 2) * 1.6 + 400px + var(--sg) + var(--pp) + var(--pr)); margin: 0 auto;
+    padding: var(--pp); padding-right: var(--pr); }
+  .plate .glass { width: 100%; }
+  .plate .spec h3 { font-size: clamp(2.1rem, 3.2vw, 3.2rem); margin: 8px 0 10px; }
+  .plate .spec-lede { font-size: .95rem; line-height: 1.55; }
+  .plate .spec-table { margin: 14px 0 16px; }
+  .plate .spec-table div { padding: 7px 0; grid-template-columns: 84px 1fr; }
+  .plate .spec-table dd { font-size: .9rem; line-height: 1.45; }
+  .plate .spec-links { gap: 10px; }
+  .plate .spec-links .btn { padding: 12px 14px; font-size: 11px; letter-spacing: .08em; }
+}
+.g-cover img { object-position: center; }

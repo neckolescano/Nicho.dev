@@ -485,15 +485,29 @@
       if (!motion || !hasGsap) { st.p = on ? 1 : 0; set(); return; }
       gsap.to(st, { p: on ? 1 : 0, duration: on ? 1.1 : .6, ease: on ? 'power2.inOut' : 'power2.out', onUpdate: set, overwrite: true });
     };
-    glass.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') light(true); });
-    glass.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') light(false); });
-    glass.addEventListener('focus', () => light(true)); glass.addEventListener('blur', () => light(false));
+    glass.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !plate.classList.contains('lit')) light(true); });
+    glass.addEventListener('focus', () => light(true));
     lights.push({ plate, light });
   });
-  if (!fine && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver(es => es.forEach(e => { const l = lights.find(x => x.plate === e.target); if (l) l.light(e.isIntersecting); }), { threshold: .55 });
+  // each plate draws its line drawing first, then the cover sweeps in as it comes into view
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => { const l = lights.find(x => x.plate === e.target); if (l) l.light(e.isIntersecting); }), { threshold: .45 });
     lights.forEach(l => io.observe(l.plate));
-  }
+  } else lights.forEach(l => l.light(true));
+
+  // every plate gets the same height: the tallest one's (desktop only; on phones they stack naturally)
+  const platesEl = document.querySelector('.plates'), plateEls = $('.plate'), wideMQ = matchMedia('(min-width: 1001px)');
+  const sizePlates = () => {
+    if (!platesEl) return;
+    platesEl.style.removeProperty('--ph');
+    if (!wideMQ.matches) return;
+    const h = Math.max(...plateEls.map(p => p.offsetHeight)) + 'px';
+    platesEl.style.setProperty('--ph', h);
+    if (platesEl.dataset.ph !== h) { platesEl.dataset.ph = h; if (window.ScrollTrigger) ScrollTrigger.refresh(); }
+  };
+  sizePlates();
+  let plTimer; addEventListener('resize', () => { clearTimeout(plTimer); plTimer = setTimeout(sizePlates, 120); });
+  document.fonts && document.fonts.ready.then(sizePlates);
 
   /* the desk preview is rendered at desktop size, then scaled to fit its frame */
 
