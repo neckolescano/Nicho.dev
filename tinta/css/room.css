@@ -49,7 +49,7 @@ html:not(.motion) .r-load path, html:not(.motion) .r-load rect { animation: none
 
 /* the card that opens when you look closer */
 .r-card { position: absolute; z-index: 8; right: clamp(20px, 3vw, 44px); top: 50%; width: 340px; transform: translate(24px, -50%); opacity: 0; visibility: hidden; display: grid; gap: 14px; padding: 24px 24px 22px;
-  background: rgba(14,16,21,.9); border: 1px solid rgba(236,233,226,.16); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  background: rgba(14,16,21,.95); border: 1px solid rgba(236,233,226,.16);
   transition: opacity .5s var(--ease), transform .6s var(--ease), visibility 0s .6s; }
 .r-card::before { content: ""; position: absolute; left: -1px; top: -1px; width: 48px; height: 2px; background: var(--c, var(--mark)); }
 .focused .r-card { opacity: 1; visibility: visible; transform: translate(0, -50%); transition: opacity .5s var(--ease) .35s, transform .6s var(--ease) .35s; }
@@ -185,7 +185,9 @@ body.room-page.has-rail { padding-left: 0; }
 .pu-stage { position: absolute; left: 0; top: 0; width: 360px; height: 762px; transform-origin: 0 0; }
 .pu-stage > section { position: absolute; inset: 0; overflow: hidden; }
 .pu-wall { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-.pu-dim { position: absolute; inset: 0; background: rgba(10,10,14,.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.pu-dim { position: absolute; inset: 0; background: rgba(10,10,14,.55); }
+/* the lock screen's wallpaper is blurred itself (drawn once), not through a backdrop filter that would redo the blur every frame */
+.pu-lock .pu-wall { filter: blur(14px); transform: scale(1.08); }
 .pu-lock > p, .pu-dots, .pu-keys, .pu-foot { position: relative; }
 .pu-time { margin-top: 44px; text-align: center; font: 600 64px/1 -apple-system, "Segoe UI", "IBM Plex Sans", system-ui, sans-serif; letter-spacing: -.02em; }
 .pu-date { text-align: center; font-size: 15px; opacity: .85; margin-top: 6px; }
@@ -223,7 +225,7 @@ body.room-page.has-rail { padding-left: 0; }
 .ic-camera { background: linear-gradient(#bfc3c9, #8e939b); } .ic-camera::after { content: ""; width: 22px; height: 22px; border-radius: 50%; border: 5px solid #333; background: #555; }
 .ic-clock { background: #111; } .ic-clock::after { content: ""; width: 40px; height: 40px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2px #111; }
 .ic-weather { background: linear-gradient(#4FA3F7, #2A6FD6); } .ic-weather::after { content: "☀"; font-size: 28px; color: #FFD54F; }
-.pu-dock { position: absolute; left: 12px; right: 12px; bottom: 26px; height: 88px; border-radius: 30px; background: rgba(255,255,255,.22); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; }
+.pu-dock { position: absolute; left: 12px; right: 12px; bottom: 26px; height: 88px; border-radius: 30px; background: rgba(255,255,255,.2); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; }
 .ic-phone { background: #34C759; } .ic-phone::after { content: "✆"; font-size: 30px; }
 .ic-mail { background: linear-gradient(#5AC8FA, #1E88E5); } .ic-mail::after { content: "✉"; font-size: 28px; }
 .ic-browser { background: #fff; } .ic-browser::after { content: ""; width: 38px; height: 38px; border-radius: 50%; background: conic-gradient(#1E88E5 0 25%, #5AC8FA 0 50%, #1E88E5 0 75%, #5AC8FA 0); }
@@ -240,7 +242,7 @@ body.room-page.has-rail { padding-left: 0; }
 
 /* the sound toggle, top right */
 .r-sound { position: absolute; z-index: 12; top: clamp(14px, 2.4vw, 28px); right: clamp(14px, 2.4vw, 28px); width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%;
-  background: rgba(12,13,16,.55); border: 1px solid rgba(236,233,226,.16); color: #ECE9E2; cursor: pointer; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: background-color .25s, border-color .25s, opacity .4s; }
+  background: rgba(12,13,16,.78); border: 1px solid rgba(236,233,226,.16); color: #ECE9E2; cursor: pointer; transition: background-color .25s, border-color .25s, opacity .4s; }
 .r-sound:hover { background: rgba(12,13,16,.8); border-color: rgba(236,233,226,.35); }
 .r-sound .snd-ico { width: 18px; height: 18px; }
 .r-sound .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

@@ -7,7 +7,6 @@
    On the wall behind the laptop: a desk-wide task board, one note for each part of the main page, photos and sticky notes; drag them around. */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const root = document.documentElement;
@@ -36,7 +35,7 @@ renderer.toneMappingExposure = 1.1;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = lowPower ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 const shadowsDirty = () => { renderer.shadowMap.needsUpdate = true; };
-RectAreaLightUniformsLib.init();
+if (/[?&]shot/.test(location.search)) setTimeout(() => (window.__dbg = { renderer, scene, camera, THREE }), 0);
 
 const manager = new THREE.LoadingManager();
 manager.onProgress = (u, a, b) => setLoad(.35 + .55 * a / b);
@@ -698,22 +697,25 @@ const PHONE_HOME = { x: .58, y: DESK_Y, z: .05, rx: 0, ry: -.35 };
 
 /* ---------- lights ---------- */
 const hemi = new THREE.HemisphereLight('#3c4870', '#120e0a', 0); scene.add(hemi);
-const winLight = new THREE.RectAreaLight('#88A8FF', 0, 1.0, .95); winLight.position.set(1.33, 1.55, .15); winLight.lookAt(0, 1.2, .15); scene.add(winLight);
-const stripLight = new THREE.RectAreaLight('#FFB070', 0, 1.26, .03); stripLight.position.set(-.12, SHELF_Y - .025, -.43); stripLight.lookAt(-.12, 0, -.43); scene.add(stripLight);
-const washLight = new THREE.RectAreaLight('#E5603F', 0, 1.1, .35); washLight.position.set(.04, 1.0, -.5); washLight.lookAt(.04, 1.2, -.62); scene.add(washLight);
+// soft spotlights stand in for area lights: about a third of the cost per frame, with nearly the same look
+const softSpot = (c, ang, from, to) => { const l = new THREE.SpotLight(c, 0, 0, ang, 1, 2); l.position.set(...from); l.target.position.set(...to); scene.add(l, l.target); return l; };
+const winLight = softSpot('#88A8FF', 1.1, [1.33, 1.55, .15], [0, 1.2, .15]);       // moonlight through the window
+const washLight = softSpot('#E5603F', 1.3, [.04, 1.0, -.5], [.04, 1.2, -.62]);     // the warm wash up the wall
+// the strip under the shelf glows on its own (emissive); the board light, wider and warmer, does the strip's old job on the cork
 const screenLight = new THREE.PointLight('#BFD0FF', 0, 1.4, 2); screenLight.position.set(-.02, DESK_Y + .26, .08); scene.add(screenLight);
 const fill = new THREE.PointLight('#FFC9A0', 0, 4, 2); fill.position.set(-.1, 1.6, 1.6); scene.add(fill);
-const boardLight = new THREE.SpotLight('#FFE2BC', 0, 2.6, .72, .7, 2); boardLight.position.set(0, 2.25, .45); boardLight.target = board; scene.add(boardLight);
-const ceiling = new THREE.PointLight('#FFE7C8', 0, 0, 2); ceiling.position.set(0, 2.5, .6); scene.add(ceiling);
-const L = { hemi: .42, win: 3.4, strip: 9, wash: 2.2, screen: .9, lamp: 7.5, bulb: 3, stripK: 3, fill: .7, board: 3, ceil: 16, ceilHemi: 2.2 };
+const boardLight = new THREE.SpotLight('#FFC890', 0, 2.6, 1.0, .85, 2); boardLight.position.set(0, 2.25, .45); boardLight.target = board; scene.add(boardLight);
+// the room light: no extra light of its own; the front fill rises to the ceiling and brightens (one light fewer to draw)
+const FILL_AT = fill.position.clone(), CEIL_AT = V3(0, 2.5, .6), FILL_C = new THREE.Color('#FFC9A0'), CEIL_C = new THREE.Color('#FFE7C8');
+const L = { hemi: .42, win: 3.4 * 1.52, wash: 2.2 * .77, screen: .9, lamp: 7.5, bulb: 3, stripK: 3, fill: .7, board: 3 * 3.4, ceil: 16, ceilHemi: 2.2 };
 const LK = { hemi: 0, win: 0, strip: 0, wash: 0, screen: 0, lamp: 0, lap: 0, ceil: 0 };
 const lightsTo = k => {
-  hemi.intensity = L.hemi * k.hemi + L.ceilHemi * k.ceil; winLight.intensity = L.win * k.win; stripLight.intensity = L.strip * k.strip; strip.material.emissiveIntensity = L.stripK * k.strip;
+  hemi.intensity = L.hemi * k.hemi + L.ceilHemi * k.ceil; winLight.intensity = L.win * k.win; strip.material.emissiveIntensity = L.stripK * k.strip;
   washLight.intensity = L.wash * k.wash * (1 - .4 * k.ceil); screenLight.intensity = L.screen * k.screen;
   lampLight.intensity = L.lamp * k.lamp; bulbM.emissiveIntensity = L.bulb * k.lamp;
   lapScreen.material.color.setScalar(.1 + .85 * Math.max(k.lap, k.screen)); gpuRing.emissiveIntensity = 2.2 * k.lap;
-  fill.intensity = L.fill * k.hemi; boardLight.intensity = L.board * k.hemi;
-  ceiling.intensity = L.ceil * k.ceil; swDot.material.emissiveIntensity = k.ceil ? .2 : 1.4;
+  boardLight.intensity = L.board * k.hemi;
+  fill.intensity = L.fill * k.hemi * (1 - k.ceil) + L.ceil * k.ceil; fill.position.lerpVectors(FILL_AT, CEIL_AT, k.ceil); fill.color.lerpColors(FILL_C, CEIL_C, k.ceil); swDot.material.emissiveIntensity = k.ceil ? .2 : 1.4;
 };
 lightsTo(LK);
 

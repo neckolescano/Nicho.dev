@@ -233,7 +233,6 @@
   const TINTA_FILES = ['tinta/index.html', 'tinta/js/room.js', 'tinta/js/os.js', 'tinta/css/room.css', 'tinta/css/os.css',
     'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
     'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/geometries/RoundedBoxGeometry.js',
-    'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/lights/RectAreaLightUniformsLib.js',
     'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js'];
   let warming = null;
   const warmTinta = () => warming || (warming = Promise.all(TINTA_FILES.map(f => fetch(f, { mode: f.startsWith('http') ? 'cors' : 'same-origin' }).then(r => r.ok && r.blob()).catch(() => null))));
