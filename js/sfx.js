@@ -57,6 +57,8 @@
     open: t => { noise(t, { f: 500, f2: 2400, q: .8, a: .05, d: .28, v: .13 }); tone(t + .05, { f: 520, f2: 780, d: .18, v: .035 }); },
     close: t => { noise(t, { f: 2400, f2: 500, q: .8, a: .03, d: .24, v: .12 }); tone(t + .02, { f: 700, f2: 460, d: .16, v: .03 }); },
     whoosh: (t, o) => { const d = o.d || .55; noise(t, { f: 260, f2: 1900, q: .7, a: d * .45, d: d * .55, v: .16 * (o.v || 1) }); noise(t + d * .2, { type: 'lowpass', f: 400, f2: 160, a: d * .3, d: d * .6, v: .1 * (o.v || 1) }); },
+    // hovering a row: a soft, short note; each row is a step higher, so moving down the list plays a little scale
+    hover: (t, o) => { const f = o.f || 1200; tone(t, { f, d: .07, v: .03 }); tone(t, { f: f * 2, d: .04, v: .008 }); noise(t, { type: 'highpass', f: 6000, d: .01, v: .025 }); },
     swish: t => noise(t, { f: 1800, f2: 3400, q: 1.2, a: .025, d: .12, v: .09 }),
     // paper and objects
     paper: (t, o) => { const n = o.n || 3; for (let i = 0; i < n; i++) noise(t + i * r(.018, .04), { type: 'highpass', f: r(2500, 4200), d: r(.03, .07), v: r(.06, .12) }); noise(t, { f: 900, q: .6, a: .02, d: .12, v: .05 }); },

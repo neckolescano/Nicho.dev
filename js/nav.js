@@ -80,6 +80,18 @@
     else { lenis && lenis.start(); }
   };
   menu.addEventListener('click', () => setPanel(!root.classList.contains('panel-open')));
+  // hovering the Index: each row plays a soft note, a step higher down the list (C major, from the sections to the links)
+  const SCALE = [523, 587, 659, 698, 784, 880, 988, 1047, 1175, 1319, 1397, 1568];
+  let hovered = null;
+  panel.addEventListener('pointerover', e => {
+    if (e.pointerType !== 'mouse') return;
+    const el = e.target.closest('.p-list a, .p-case, .p-more a, .p-foot a, .p-tool, .panel-close');
+    if (!el || el === hovered) return;
+    hovered = el;
+    const all = [...panel.querySelectorAll('.p-list a, .p-case, .p-more a, .p-foot a, .p-tool')], i = all.indexOf(el);
+    sfx('hover', { f: el.matches('.panel-close') ? 440 : SCALE[i % SCALE.length], gap: 30 });
+  });
+  panel.addEventListener('pointerleave', () => (hovered = null));
   panel.querySelector('.panel-close').addEventListener('click', () => { setPanel(false); menu.focus(); });
   document.querySelector('.scrim').addEventListener('click', () => setPanel(false));
   addEventListener('keydown', e => {
