@@ -23,7 +23,9 @@
     return ctx;
   };
   const unlock = () => {
+    const first = !unlocked;
     unlocked = true;
+    if (first) setTimeout(() => listeners.forEach(f => f(on)), 0);
     if (!on) return;
     init(); if (ctx && ctx.state === 'suspended') ctx.resume();
   };
@@ -66,6 +68,8 @@
     scribble: t => { for (let i = 0; i < 9; i++) noise(t + i * r(.035, .06), { type: 'bandpass', f: r(3200, 5200), q: 3, a: .008, d: r(.025, .05), v: r(.05, .09) }); },
     jingle: t => { [2637, 3136, 2794, 3520].forEach((f, i) => tone(t + i * .045 + r(0, .015), { f, type: 'triangle', d: r(.18, .3), v: .025, pan: r(-.3, .3) })); },
     copy: t => { tone(t, { f: 880, d: .07, v: .05 }); tone(t + .08, { f: 1320, d: .14, v: .05 }); },
+    // the opening: a soft, open chord that swells and fades, with a little air on top
+    intro: t => { [[131, 0], [196, .06], [262, .12], [330, .2], [392, .28], [523, .4]].forEach(([f, d], i) => { tone(t + d, { f, a: .35, d: 2.2 - i * .15, v: .045 }); tone(t + d, { f: f * 1.004, a: .4, d: 2 - i * .15, v: .02, pan: i % 2 ? .3 : -.3 }); }); noise(t, { f: 900, f2: 3000, q: .5, a: .6, d: 1.2, v: .04 }); tone(t + .7, { f: 1568, a: .05, d: .9, v: .015 }); },
     swish: t => noise(t, { f: 1800, f2: 3400, q: 1.2, a: .025, d: .12, v: .09 }),
     // paper and objects
     paper: (t, o) => { const n = o.n || 3; for (let i = 0; i < n; i++) noise(t + i * r(.018, .04), { type: 'highpass', f: r(2500, 4200), d: r(.03, .07), v: r(.06, .12) }); noise(t, { f: 900, q: .6, a: .02, d: .12, v: .05 }); },
@@ -113,7 +117,7 @@
   const paintBtn = b => { b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', on ? 'Sound on, click to mute' : 'Sound off, click to turn on'); b.classList.toggle('off', !on); };
 
   window.ndSfx = {
-    play, get on() { return on; }, set, toggle: () => set(!on),
+    play, get on() { return on; }, get ready() { return unlocked; }, set, toggle: () => set(!on),
     listen: f => listeners.add(f),
     // the toggle: a small speaker with bars that move while sound is on
     icon: '<svg viewBox="0 0 24 24" aria-hidden="true" class="snd-ico"><path d="M4 9.5h3.2L11.5 6v12l-4.3-3.5H4z" fill="currentColor"/><g class="snd-bars" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"><path class="b1" d="M15 10v4"/><path class="b2" d="M17.8 8.5v7"/><path class="b3" d="M20.6 10.5v3"/></g><path class="snd-x" d="M15.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>',

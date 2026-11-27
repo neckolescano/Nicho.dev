@@ -258,7 +258,7 @@
   if (!inTinta) document.addEventListener('pointerdown', e => {
     if (e.button !== 0) return;
     const b = e.target.closest && e.target.closest('.btn, button, .p-case, .p-list a, .rail-mark, .how-tabs button, .pcard');
-    if (b && !b.matches('[data-sound-toggle], .rail-menu, .panel-close')) sfx('click');
+    if (b && !b.matches('[data-sound-toggle], .rail-menu, .panel-close, .it-sound')) sfx('click');
   }, { passive: true });
 
   // the resume downloads with a small pop

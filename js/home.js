@@ -88,6 +88,27 @@
   const paintAccent = p => { intro.style.setProperty('--acc', p.acc); intro.style.setProperty('--acc-rgb', p.rgb); };
   paintAccent(PROJECTS[cur]);
 
+  /* ---------- the sound chip: browsers keep pages silent until a click, so the landing offers one ---------- */
+  const itSound = document.getElementById('itSound');
+  if (itSound && window.ndSfx) {
+    const paintChip = () => {
+      const state = !ndSfx.ready && ndSfx.on ? 'wait' : ndSfx.on ? 'on' : 'off';
+      itSound.dataset.state = state; itSound.setAttribute('aria-pressed', state === 'on');
+      itSound.querySelector('.its-t').textContent = state === 'wait' ? 'Tap for sound' : state === 'on' ? 'Sound on' : 'Sound off';
+    };
+    paintChip(); ndSfx.listen(paintChip);
+    // read the state as the press starts: the page's first-click unlock repaints the chip before the click lands
+    itSound.addEventListener('pointerdown', () => (itSound.dataset.pre = itSound.dataset.state));
+    itSound.addEventListener('click', e => {
+      e.stopPropagation();
+      const pre = itSound.dataset.pre || itSound.dataset.state; delete itSound.dataset.pre;
+      const wasWaiting = pre === 'wait';
+      if (wasWaiting || !ndSfx.on) { ndSfx.set(true); ndSfx.play('intro', { gap: 0 }); }   // sound on: the opening chord
+      else ndSfx.set(false);
+      paintChip();
+    });
+  } else if (itSound) itSound.hidden = true;
+
   /* ---------- the picker ---------- */
   const row = document.getElementById('pkRow'), pkNo = document.getElementById('pkNo'), pkTitle = document.getElementById('pkTitle'), pkKind = document.getElementById('pkKind');
   document.getElementById('pkAll').textContent = pad(PROJECTS.length);

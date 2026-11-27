@@ -603,3 +603,26 @@ body.home { background: #07080A; }
 
 .how-ann .w { display: inline-block; font-style: normal; will-change: transform, opacity; }
 .how-ann b { min-width: 1ch; }
+
+/* the landing's sound chip */
+.it-right { display: inline-flex; align-items: center; gap: 18px; }
+.it-sound { display: inline-flex; align-items: center; gap: 9px; padding: 7px 12px 7px 10px; border: 1px solid var(--hair); border-radius: 999px; background: rgba(255,255,255,.02);
+  color: var(--ink); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; transition: border-color .3s, background-color .3s, color .3s; }
+.it-sound:hover { border-color: var(--line); background: rgba(255,255,255,.06); }
+.its-ico { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
+.its-ico i { width: 2px; height: 100%; background: currentColor; border-radius: 1px; transform-origin: 50% 100%; transform: scaleY(.3); transition: transform .3s; }
+.it-sound[data-state="on"] { color: var(--ink); border-color: rgba(var(--mark-rgb, 224,83,63), .45); }
+.it-sound[data-state="on"] .its-ico i { transform: scaleY(1); }
+html.motion .it-sound[data-state="on"] .its-ico i { animation: its 1s ease-in-out infinite; }
+html.motion .it-sound[data-state="on"] .its-ico i:nth-child(2) { animation-delay: .2s; }
+html.motion .it-sound[data-state="on"] .its-ico i:nth-child(3) { animation-delay: .4s; }
+@keyframes its { 50% { transform: scaleY(.35); } }
+.it-sound[data-state="off"] { color: var(--muted); }
+/* waiting for a first click: the bars breathe gently, inviting one */
+html.motion .it-sound[data-state="wait"] .its-ico i { animation: its-wait 2.4s ease-in-out infinite; }
+html.motion .it-sound[data-state="wait"] .its-ico i:nth-child(2) { animation-delay: .3s; }
+html.motion .it-sound[data-state="wait"] .its-ico i:nth-child(3) { animation-delay: .6s; }
+@keyframes its-wait { 50% { transform: scaleY(.65); } }
+@media (max-width: 900px) { .it-right { gap: 12px; } .it-sound { padding: 6px 10px 6px 8px; } }
+.it-sound, .cover-status { white-space: nowrap; }
+@media (max-width: 560px) { .it-right > span:last-child { display: none; } }
