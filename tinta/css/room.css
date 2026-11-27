@@ -1,4 +1,4 @@
-/* The room: a dark studio lit only by the window, two LED strips, the monitor and a desk lamp. */
+/* The room: a dark studio lit only by the window, two LED strips, the monitor and the shelf strip over the desk. */
 .room-page { background: #0b0c10; color: #ECE9E2; overflow: hidden; }
 .room-page .sheetframe { display: none; }
 .room { position: fixed; inset: 0; left: var(--rail); }

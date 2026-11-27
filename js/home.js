@@ -569,7 +569,7 @@
   // `OUT` is how far each layer has come out; `away` moves the whole stack aside (to the left, smaller) while one is out.
   const H = { rx: 8, rz: 0, gap: 0, sc: .94, away: 0 }, OUT = [0, 0, 0, 0];
   const hScene = howSec.querySelector('.how-scene'), copyCol = howSec.querySelector('.how-left');
-  let annOn = -1, annEls = [];
+  let annOn = -1, annEls = [], annKey = '';
   const rad = d => d * Math.PI / 180;
   // a screen-space offset, expressed in the stack's own (rotated, scaled) space: undo rotateX then rotateZ, then the scale
   const toLocal = (x, y, z, s) => {
@@ -578,25 +578,35 @@
     const x2 = x * Math.cos(az) - y1 * Math.sin(az), y2 = x * Math.sin(az) + y1 * Math.cos(az);
     return [x2 / s, y2 / s, z1 / s];
   };
-  const renderHow = () => {
-    const W = detail.clientWidth, Hh = detail.clientHeight, a = H.away;
-    // where the stack sits: centre stage, or aside in the bottom-left corner under the text
+  // the stage's size and where the text column sits beside it: measured once (and again on resize), not on every scroll frame
+  let geo = null;
+  const measureHow = () => {
     const d = detail.getBoundingClientRect(), c = copyCol.getBoundingClientRect();
+    geo = { W: detail.clientWidth, Hh: detail.clientHeight, dx: (c.left + c.width * .5) - (d.left + detail.clientWidth * .5), sw: howStack.offsetWidth };
+  };
+  const remeasure = () => { geo = null; annKey = ''; renderHow(); };
+  addEventListener('resize', remeasure); if (hasGsap && window.ScrollTrigger) ScrollTrigger.addEventListener('refresh', remeasure);
+  const layerSt = hLayers.map(() => ({ op: '', z: '' }));
+  const renderHow = () => {
+    if (!geo) measureHow();
+    const { W, Hh } = geo, a = H.away;
+    // where the stack sits: centre stage, or aside in the bottom-left corner under the text
     // on phones there is no side column: the stack tucks into the bottom-right corner, small, and the layer takes the space above
     const mob = innerWidth < 1000;
-    const asideX = mob ? W * .3 : (c.left + c.width * .5) - (d.left + W * .5), asideY = mob ? Hh * .3 : Hh * .24;
+    const asideX = mob ? W * .3 : geo.dx, asideY = mob ? Hh * .3 : Hh * .24;
     const px = asideX * a, py = asideY * a, ps = 1 - (mob ? .62 : .45) * a;
     hScene.style.transform = `translate(-50%, -50%) translate(${px.toFixed(1)}px, ${py.toFixed(1)}px) scale(${ps.toFixed(4)})`;
     howStack.style.transform = `rotateX(${H.rx.toFixed(2)}deg) rotateZ(${H.rz.toFixed(2)}deg) scale(${H.sc.toFixed(4)})`;
     const any = Math.max(...OUT), total = ps * H.sc;
     // where a pulled layer lands: facing you, left of the labels, a little larger than the stack
-    const want = mob ? Math.min(W * .94, Hh * .6 * 1.6) : Math.min(W * .56, Hh * .62 * 1.6, 620), tx = W * .5 - (W * .5 + px), ty = (mob ? Hh * .36 : Hh * .5) - (Hh * .52 + py), [lx, ly, lz] = toLocal(tx, ty, 30, total), big = want / (howStack.offsetWidth || want) / total;
+    const want = mob ? Math.min(W * .94, Hh * .6 * 1.6) : Math.min(W * .56, Hh * .62 * 1.6, 620), tx = W * .5 - (W * .5 + px), ty = (mob ? Hh * .36 : Hh * .5) - (Hh * .52 + py), [lx, ly, lz] = toLocal(tx, ty, 30, total), big = want / (geo.sw || want) / total;
     hLayers.forEach((l, i) => {
       const o = OUT[i], k = i - 1.5, bz = k * H.gap;
       const x = lx * o, y = ly * o, z = bz + (lz - bz) * o, sc = 1 + (big - 1) * o;
       l.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateZ(${(-H.rz * o).toFixed(2)}deg) rotateX(${(-H.rx * o).toFixed(2)}deg) scale(${sc.toFixed(4)})`;
-      l.style.opacity = (1 - (any - o) * .7).toFixed(3);
-      l.style.zIndex = o > .01 ? 5 : '';
+      const op = (1 - (any - o) * .7).toFixed(3), zi = o > .01 ? '5' : '', st = layerSt[i];
+      if (st.op !== op) l.style.opacity = st.op = op;
+      if (st.z !== zi) l.style.zIndex = st.z = zi;
     });
     if (annOn >= 0) placeAnns();
   };
@@ -605,6 +615,9 @@
   // each label near its own part, spread apart so none overlap
   const placeAnns = () => {
     const d = detail.getBoundingClientRect(), card = hLayers[annOn].getBoundingClientRect();
+    // nothing moved since the last frame: the lines and labels are already right
+    const key = annOn + ':' + annEls.length + ':' + [card.left - d.left, card.top - d.top, card.width, card.height].map(v => v.toFixed(1)).join(',');
+    if (key === annKey) return; annKey = key;
     const cT = card.top - d.top, cB = card.bottom - d.top, cL = card.left - d.left, cR = card.right - d.left, mid = (cT + cB) / 2;
     const pts = [...hLayers[annOn].querySelectorAll('.hpt')].map(p => { const r = p.getBoundingClientRect(); return [r.left - d.left, r.top - d.top]; });
     const GAP = 190, W = d.width, OUTX = Math.min(70, Math.max(30, (cL - 170) * .5));
@@ -616,7 +629,7 @@
       let last = -Infinity;
       ids.forEach((k, j) => {
         const el = annEls[k]; if (!el) return;
-        const [px, py] = pts[k], h = el.label.offsetHeight, w = el.label.offsetWidth;
+        const [px, py] = pts[k]; if (!el.h) { el.h = el.label.offsetHeight; el.w = el.label.offsetWidth; } const h = el.h, w = el.w;
         // the outermost parts reach out past the layer's corners; any in between stay above or below it
         const where = ids.length > 1 && j === 0 ? 'left' : ids.length > 1 && j === ids.length - 1 ? 'right' : 'mid';
         let d2, lx, ly;
@@ -645,7 +658,7 @@
       });
     });
   };
-  const clearAnns = () => { annOn = -1; annEls = []; lines.innerHTML = ''; anns.innerHTML = ''; };
+  const clearAnns = () => { annOn = -1; annEls = []; annKey = ''; lines.innerHTML = ''; anns.innerHTML = ''; };
   // a label title arrives as drafting glyphs that settle, left to right, into the word
   const decode = el => {
     if (!el) return;
@@ -657,7 +670,7 @@
   const drawAnns = n => {
     clearAnns(); if (n < 1) return;
     annOn = n - 1;
-    annEls = ANNS[annOn].map(([, , label, text]) => {
+    annKey = ''; annEls = ANNS[annOn].map(([, , label, text]) => {
       const ns = 'http://www.w3.org/2000/svg', path = document.createElementNS(ns, 'path'), ring = document.createElementNS(ns, 'circle'), dot = document.createElementNS(ns, 'circle');
       ring.setAttribute('class', 'ring'); ring.setAttribute('r', 7); dot.setAttribute('r', 2.6);
       lines.append(path, ring, dot);

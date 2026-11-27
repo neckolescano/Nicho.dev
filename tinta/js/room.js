@@ -1,6 +1,6 @@
 /* The room — Nicho's studio at night, in Three.js.
    Light comes from the room itself: a cool window, a warm LED strip under the shelf, an accent wash on the wall behind the desk,
-   the screens and a desk lamp. A wall switch turns on the overhead light. Nothing follows the cursor.
+   the screens and the shelf strip's pool on the desk. A wall switch turns on the overhead light. Nothing follows the cursor.
    On the shelf: kuwaGO's owl, Cinematheque's popcorn and xpera's boxed graphics card; under it, a keychain that was a gift.
    On the glass desk: the ASUS laptop (its screen is the landing page; click to dive in) and the phone.
    In the drawer: one folder per project; they pop up and can be dragged into a new order.
@@ -116,7 +116,7 @@ const edgeM = new THREE.MeshStandardMaterial({ color: '#86b6ad', transparent: tr
 [[-.86, -.52], [.86, -.52], [-.86, .1], [.86, .1]].forEach(([x, z]) => at(box(.03, DESK_Y - .03, .03, BLACK), x, (DESK_Y - .03) / 2, z));
 [[1.74, .02, .02, 0, .1], [1.74, .02, .02, 0, -.52]].forEach(([w, h, d, x, z]) => at(box(w, h, d, BLACK), x, DESK_Y - .025, z));
 [[-.86], [.86]].forEach(([x]) => at(box(.02, .02, .64, BLACK), x, DESK_Y - .025, -.21));
-// a leather desk mat: it catches the lamp's pool of light
+// a leather desk mat: it catches the pool of light from the shelf
 at(box(1.0, .004, .42, mat('#2a2219', { roughness: .85 }), .002), .0, DESK_Y + .002, -.02);
 
 /* ---------- the laptop's screen: the same desktop that opens when you dive in (painted by js/os.js) ---------- */
@@ -246,21 +246,14 @@ const asusTex = liveTex(420, 48, (g, w, h) => { g.fillStyle = '#0d0e10'; g.fillR
 const asus = new THREE.Mesh(new THREE.PlaneGeometry(.075, .0086), new THREE.MeshBasicMaterial({ map: asusTex }));
 asus.rotation.x = Math.PI / 2; asus.position.set(0, -.0006, .016); lid.add(asus);
 
-/* ---------- desk lamp ---------- */
-const lamp = new THREE.Group(); at(lamp, -.8, DESK_Y, -.44); lamp.rotation.y = -1.05;
-at(cyl(.07, .075, .02, BLACK, 32), 0, .01, 0, lamp);
-const arm1 = cyl(.007, .007, .42, BLACK, 10); arm1.rotation.z = -.35; at(arm1, .07, .21, 0, lamp);
-const arm2 = cyl(.007, .007, .32, BLACK, 10); arm2.rotation.z = -1.25; at(arm2, .27, .44, 0, lamp);
-const head = new THREE.Group(); at(head, .42, .5, 0, lamp); head.rotation.z = -2.2;
-at(cyl(.035, .07, .1, mat('#16171a', { roughness: .4, metalness: .5, side: THREE.DoubleSide }), 28, true), 0, 0, 0, head);
-const bulbM = glow('#FFC98A', 0); const bulb = new THREE.Mesh(new THREE.SphereGeometry(.028, 16, 12), bulbM); bulb.position.y = -.02; head.add(bulb);
-const lampLight = new THREE.SpotLight('#FFB774', 0, 3, .75, .55, 2);
+/* ---------- the desk light: the strip under the shelf throws a warm pool onto the desk (no lamp in the way) ---------- */
+const lampLight = new THREE.SpotLight('#FFB774', 0, 3, .78, .75, 2);
 lampLight.castShadow = true; lampLight.shadow.mapSize.setScalar(lowPower ? 512 : 1024); lampLight.shadow.bias = -.0004; lampLight.shadow.radius = 6;
-head.add(lampLight); lampLight.position.set(0, -.03, 0);
-const lampTarget = new THREE.Object3D(); at(lampTarget, -.42, DESK_Y, .06); lampLight.target = lampTarget;
+lampLight.position.set(-.16, 1.45, -.2); scene.add(lampLight);
+const lampTarget = new THREE.Object3D(); at(lampTarget, -.1, DESK_Y, .12); lampLight.target = lampTarget;
 
 /* ---------- the rest of the desk: things that are actually on it ---------- */
-// a pen cup with pencils, by the lamp
+// a pen cup with pencils
 const penCup = new THREE.Group(); at(penCup, -.56, DESK_Y, -.4);
 at(cyl(.03, .027, .095, mat('#2a2d33', { roughness: .5, metalness: .3 }), 24), 0, .0475, 0, penCup);
 [['#E8B04A', .08, .12], ['#E0533F', -.1, .13], ['#ECE9E2', .02, .11], ['#5BB06A', -.03, .125], ['#1b1b1b', .12, .12]].forEach(([c, tilt, h], i) => {
@@ -707,19 +700,19 @@ const fill = new THREE.PointLight('#FFC9A0', 0, 4, 2); fill.position.set(-.1, 1.
 const boardLight = new THREE.SpotLight('#FFC890', 0, 2.6, 1.0, .85, 2); boardLight.position.set(0, 2.25, .45); boardLight.target = board; scene.add(boardLight);
 // the room light: no extra light of its own; the front fill rises to the ceiling and brightens (one light fewer to draw)
 const FILL_AT = fill.position.clone(), CEIL_AT = V3(0, 2.5, .6), FILL_C = new THREE.Color('#FFC9A0'), CEIL_C = new THREE.Color('#FFE7C8');
-const L = { hemi: .42, win: 3.4 * 1.52, wash: 2.2 * .77, screen: .9, lamp: 7.5, bulb: 3, stripK: 3, fill: .7, board: 3 * 3.4, ceil: 16, ceilHemi: 2.2 };
+const L = { hemi: .42, win: 3.4 * 1.52, wash: 2.2 * .77, screen: .9, lamp: 7.5, stripK: 3, fill: .7, board: 3 * 3.4, ceil: 16, ceilHemi: 2.2 };
 const LK = { hemi: 0, win: 0, strip: 0, wash: 0, screen: 0, lamp: 0, lap: 0, ceil: 0 };
 const lightsTo = k => {
   hemi.intensity = L.hemi * k.hemi + L.ceilHemi * k.ceil; winLight.intensity = L.win * k.win; strip.material.emissiveIntensity = L.stripK * k.strip;
   washLight.intensity = L.wash * k.wash * (1 - .4 * k.ceil); screenLight.intensity = L.screen * k.screen;
-  lampLight.intensity = L.lamp * k.lamp; bulbM.emissiveIntensity = L.bulb * k.lamp;
+  lampLight.intensity = L.lamp * k.lamp;
   lapScreen.material.color.setScalar(.1 + .85 * Math.max(k.lap, k.screen)); gpuRing.emissiveIntensity = 2.2 * k.lap;
   boardLight.intensity = L.board * k.hemi;
   fill.intensity = L.fill * k.hemi * (1 - k.ceil) + L.ceil * k.ceil; fill.position.lerpVectors(FILL_AT, CEIL_AT, k.ceil); fill.color.lerpColors(FILL_C, CEIL_C, k.ceil); swDot.material.emissiveIntensity = k.ceil ? .2 : 1.4;
 };
 lightsTo(LK);
 
-// dust drifting in the lamp light
+// dust drifting in the light over the desk
 const dustN = 90, dustG = new THREE.BufferGeometry(), dustP = new Float32Array(dustN * 3);
 for (let i = 0; i < dustN; i++) { dustP[i * 3] = -.6 + Math.random() * .7; dustP[i * 3 + 1] = DESK_Y + Math.random() * .6; dustP[i * 3 + 2] = -.35 + Math.random() * .5; }
 dustG.setAttribute('position', new THREE.BufferAttribute(dustP, 3));
@@ -836,8 +829,6 @@ const toggleRoom = () => {
   tween(LK, { ceil: roomLit ? 1 : 0, duration: roomLit ? .35 : .5, ease: roomLit ? 'steps(4)' : 'power2.out', onUpdate: () => lightsTo(LK) });
   shadowsDirty();
 };
-let lampOn = true;
-const toggleLamp = () => { lampOn = !lampOn; sfx(lampOn ? 'switchOn' : 'switchOff'); tween(LK, { lamp: lampOn ? 1 : 0, duration: .5, onUpdate: () => { lightsTo(LK); shadowsDirty(); } }); };
 
 /* ---------- what can be looked at ---------- */
 const layersHref = id => `index.html?project=${id}`;
@@ -869,7 +860,6 @@ const SPOTS = [
     dl: [['From', 'My girlfriend'], ['Kept', 'Under the shelf']], view: [.06, -.03, .6],
     focus: () => G && G.fromTo(keychain.rotation, { z: .5 }, { z: 0, duration: 2.4, ease: 'elastic.out(1, .25)' }) },
   { id: 'laptop', obj: laptop, at: [0, .16, -.06], label: 'The lab', small: 'My laptop: garden, drafts, notes', c: '#BFD0FF', kind: 'desk' },
-  { id: 'lamp', obj: head, at: [0, 0, 0], label: 'Lamp', small: 'Click to switch', c: '#FFB774', kind: 'lamp', side: 'left' },
   { id: 'switch', obj: sw, at: [0, 0, .01], label: 'Light switch', small: 'The room light', c: '#FFE7C8', kind: 'switch' }
 ];
 const hots = document.getElementById('hots'), card = document.getElementById('card');
@@ -903,7 +893,7 @@ const placeHots = () => {
 
 /* ---------- the card ---------- */
 const pad2 = n => String(n).padStart(2, '0');
-const cardList = SPOTS.filter(x => !['dive', 'lamp', 'switch', 'phone', 'desk'].includes(x.kind));
+const cardList = SPOTS.filter(x => !['dive', 'switch', 'phone', 'desk'].includes(x.kind));
 const topLine = (s, right) => `<div class="rc-top mono"><span><b>${pad2(cardList.indexOf(s) + 1)}</b> / ${pad2(cardList.length)}</span><span>${right}</span></div>`;
 const navRow = (back = 'Step back') => `<div class="rc-nav"><button type="button" class="rc-prev" aria-label="Previous">←</button><button type="button" class="rc-next" aria-label="Next">→</button><button type="button" class="rc-back">${back}</button></div>`;
 const wireNav = (s, prev, next, back) => {
@@ -1163,11 +1153,10 @@ const leaveFocus = was => {
 };
 const look = s => {
   if (introRunning && introTl) introTl.progress(1);   // a click during the intro skips to the lit room
-  if (!['lamp', 'switch', 'drawer'].includes(s.kind)) sfx('whoosh', { d: s.kind === 'dive' ? 1.4 : .7, v: s.kind === 'dive' ? 1.2 : .55 });
+  if (!['switch', 'drawer'].includes(s.kind)) sfx('whoosh', { d: s.kind === 'dive' ? 1.4 : .7, v: s.kind === 'dive' ? 1.2 : .55 });
   // and each thing answers in its own voice, as the camera arrives
   const voice = { kuwago: 'hoot', cinematheque: 'clap', xpera: 'fan', sketch: 'scribble', keychain: 'jingle' }[s.id];
   if (voice && focus !== s) sfx(voice, { delay: .45 });
-  if (s.kind === 'lamp') { toggleLamp(); return; }
   if (s.kind === 'switch') { toggleRoom(); return; }
   if (s.kind === 'dive') { dive(); return; }
   if (s.kind === 'desk') { if (focus !== s) leaveFocus(focus); focus = s; roomEl.classList.add('focused'); openDesk(); return; }

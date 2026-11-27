@@ -40,7 +40,7 @@ body.has-rail { padding-left: var(--rail); overflow-x: clip; }
 .rtool svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- the Index panel ---------- */
-.scrim { position: fixed; inset: 0; z-index: 105; background: rgba(6, 8, 12, .55); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+.scrim { position: fixed; inset: 0; z-index: 105; background: rgba(6, 8, 12, .66);
   opacity: 0; visibility: hidden; transition: opacity .55s var(--ease), visibility 0s .55s; }
 .panel-open .scrim { opacity: 1; visibility: visible; transition: opacity .55s var(--ease); }
 .panel { position: fixed; z-index: 110; top: 0; bottom: 0; left: var(--rail); width: min(440px, calc(100vw - var(--rail))); overflow-y: auto; overscroll-behavior: contain; outline: none;

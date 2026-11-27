@@ -96,7 +96,7 @@ html:not(.motion) .intro { display: none; }
 .tag b { color: var(--mark); font-weight: 500; }
 .tag em { font-style: normal; color: var(--muted); font-size: 10px; letter-spacing: .1em; }
 .stack-shadow { position: absolute; left: 50%; top: 58%; width: calc(var(--cw) * 1.1); height: calc(var(--cw) * .36); transform: translate(-50%, -50%); border-radius: 50%;
-  background: radial-gradient(closest-side, var(--shadow), transparent); opacity: .9; filter: blur(14px); pointer-events: none; }
+  background: radial-gradient(closest-side, var(--shadow), transparent 100%); opacity: .9; pointer-events: none; }
 
 /* a layer pulled out of the stack */
 .float-sheet { position: absolute; left: 0; top: 0; z-index: 20; width: var(--vw, 60vw); aspect-ratio: 16 / 10; cursor: grab; touch-action: none; will-change: transform; }
@@ -522,7 +522,7 @@ body.home { background: #07080A; }
 .how-stack { cursor: default; }
 .how-stack .layer { will-change: transform, opacity; }
 .how-stack .hpt { position: absolute; width: 2px; height: 2px; pointer-events: none; }
-.how-shadow { position: absolute; left: 50%; top: 58%; width: 80%; height: 30%; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(0,0,0,.6), transparent); filter: blur(14px); pointer-events: none; }
+.how-shadow { position: absolute; left: 50%; top: 58%; width: 80%; height: 30%; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(0,0,0,.6), rgba(0,0,0,.25) 45%, transparent); pointer-events: none; }
 .how-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .how-lines path { fill: none; stroke: rgba(236,233,226,.5); stroke-width: 1; }
 .how-lines circle { fill: var(--mark); }
