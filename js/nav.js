@@ -261,6 +261,9 @@
     if (b && !b.matches('[data-sound-toggle], .rail-menu, .panel-close')) sfx('click');
   }, { passive: true });
 
+  // the resume downloads with a small pop
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[download]'); if (a) sfx('pop'); });
+
   // back/forward from the cache: take away any leftover ink
   addEventListener('pageshow', e => { if (e.persisted) { document.querySelectorAll('.tx, .tx-cap, .tinta-tx').forEach(n => n.remove()); root.classList.remove('tx-hold'); lenis && lenis.start(); } });
 })();

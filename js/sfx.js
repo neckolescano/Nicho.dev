@@ -59,6 +59,13 @@
     whoosh: (t, o) => { const d = o.d || .55; noise(t, { f: 260, f2: 1900, q: .7, a: d * .45, d: d * .55, v: .16 * (o.v || 1) }); noise(t + d * .2, { type: 'lowpass', f: 400, f2: 160, a: d * .3, d: d * .6, v: .1 * (o.v || 1) }); },
     // hovering a row: a soft, short note; each row is a step higher, so moving down the list plays a little scale
     hover: (t, o) => { const f = o.f || 1200; tone(t, { f, d: .07, v: .03 }); tone(t, { f: f * 2, d: .04, v: .008 }); noise(t, { type: 'highpass', f: 6000, d: .01, v: .025 }); },
+    // object sounds in Tinta Studio
+    hoot: t => { [[392, 0], [330, .32]].forEach(([f, d]) => { const o = ctx.createOscillator(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain(); o.frequency.value = f; lfo.frequency.value = 6; lg.gain.value = 6; lfo.connect(lg); lg.connect(o.frequency); env(g, t + d, .05, .07, .26); o.connect(g); route(g); o.start(t + d); lfo.start(t + d); o.stop(t + d + .4); lfo.stop(t + d + .4); }); },
+    clap: t => { noise(t, { f: 2200, q: .9, a: .001, d: .05, v: .35 }); tone(t, { f: 230, f2: 120, a: .001, d: .07, v: .14 }); noise(t + .006, { type: 'highpass', f: 5000, d: .02, v: .12 }); },
+    fan: t => { noise(t, { type: 'bandpass', f: 300, f2: 1400, q: 2, a: .5, d: .5, v: .06 }); tone(t, { f: 180, f2: 620, type: 'sawtooth', a: .5, d: .45, v: .006 }); },
+    scribble: t => { for (let i = 0; i < 9; i++) noise(t + i * r(.035, .06), { type: 'bandpass', f: r(3200, 5200), q: 3, a: .008, d: r(.025, .05), v: r(.05, .09) }); },
+    jingle: t => { [2637, 3136, 2794, 3520].forEach((f, i) => tone(t + i * .045 + r(0, .015), { f, type: 'triangle', d: r(.18, .3), v: .025, pan: r(-.3, .3) })); },
+    copy: t => { tone(t, { f: 880, d: .07, v: .05 }); tone(t + .08, { f: 1320, d: .14, v: .05 }); },
     swish: t => noise(t, { f: 1800, f2: 3400, q: 1.2, a: .025, d: .12, v: .09 }),
     // paper and objects
     paper: (t, o) => { const n = o.n || 3; for (let i = 0; i < n; i++) noise(t + i * r(.018, .04), { type: 'highpass', f: r(2500, 4200), d: r(.03, .07), v: r(.06, .12) }); noise(t, { f: 900, q: .6, a: .02, d: .12, v: .05 }); },

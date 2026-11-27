@@ -147,7 +147,7 @@
   const copy = document.querySelector('[data-copy]');
   if (copy) copy.addEventListener('click', async () => {
     const out = document.querySelector('.copied');
-    try { await navigator.clipboard.writeText(copy.dataset.copy); out.textContent = 'Copied to clipboard.'; }
+    try { await navigator.clipboard.writeText(copy.dataset.copy); out.textContent = 'Copied to clipboard.'; window.ndSfx && ndSfx.play('copy'); }
     catch { out.textContent = copy.dataset.copy; }
   });
 })();

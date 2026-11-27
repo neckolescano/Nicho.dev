@@ -1162,6 +1162,9 @@ const leaveFocus = was => {
 const look = s => {
   if (introRunning && introTl) introTl.progress(1);   // a click during the intro skips to the lit room
   if (!['lamp', 'switch', 'drawer'].includes(s.kind)) sfx('whoosh', { d: s.kind === 'dive' ? 1.4 : .7, v: s.kind === 'dive' ? 1.2 : .55 });
+  // and each thing answers in its own voice, as the camera arrives
+  const voice = { kuwago: 'hoot', cinematheque: 'clap', xpera: 'fan', sketch: 'scribble', keychain: 'jingle' }[s.id];
+  if (voice && focus !== s) sfx(voice, { delay: .45 });
   if (s.kind === 'lamp') { toggleLamp(); return; }
   if (s.kind === 'switch') { toggleRoom(); return; }
   if (s.kind === 'dive') { dive(); return; }

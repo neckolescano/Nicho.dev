@@ -184,6 +184,7 @@
   const show = (n, user) => {
     if (user) stopAuto();
     if (n === cur || swapping) return;
+    if (user) window.ndSfx && ndSfx.play('swish');
     if (float) putBack(true);
     swapping = true; const p = PROJECTS[n]; cur = n;
     chips.forEach((c, i) => { c.setAttribute('aria-selected', i === n); if (i !== n) c.querySelector('.pk-timer').style.transform = 'scaleX(0)'; });
@@ -277,9 +278,10 @@
     gsap.to(float, { x: v.x, y: v.y, scale: 1, rotation: 0, rotationY: 0, opacity: 1, duration: .85, ease: 'expo.out', overwrite: 'auto' });
     setHint(); float.focus({ preventScroll: true });
   };
-  const inspect = i => { if (float) putBack(true); makeFloat(i); gsap.to(float, { opacity: 1, duration: .2 }); view(); };
+  const inspect = i => { window.ndSfx && ndSfx.play('paper', { n: 3 }); if (float) putBack(true); makeFloat(i); gsap.to(float, { opacity: 1, duration: .2 }); view(); };
   const switchLayer = j => {
     if (!float || j === inspecting) return;
+    window.ndSfx && ndSfx.play('paper', { n: 2 });
     const el = float;
     gsap.to(el, { rotationY: 90, duration: .22, ease: 'power2.in', onComplete: () => {
       layers[inspecting].classList.remove('out'); inspecting = j; layers[j].classList.add('out');
@@ -289,6 +291,7 @@
   };
   const putBack = instant => {
     if (!float) return;
+    if (!instant) window.ndSfx && ndSfx.play('drop');
     const el = float, i = inspecting, h = homeOf(i);
     float = null; inspecting = null; intro.classList.remove('inspecting'); el.classList.remove('viewing'); showPanel(false);
     const fin = () => { el.remove(); layers[i].classList.remove('out'); };
@@ -675,6 +678,7 @@
           .call(() => drawAnns(layer + 1));
     } else {
       move.to(H, { away: 0, duration: .8, ease: 'power3.inOut' }, homeNeeded ? '-=.2' : 0);   // back to centre, still in 3D
+      if (n === 5 && window.ndSfx) ndSfx.play('drop', { delay: .55 });   // the stack settles back together
     }
   };
   const setHow = n => {
