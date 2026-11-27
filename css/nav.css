@@ -136,3 +136,15 @@ html.panel-open, html.panel-open body { overflow: hidden; }
 .tt-bar { position: relative; display: block; width: 180px; height: 1px; margin-top: 8px; background: rgba(236,233,226,.15); overflow: hidden; }
 .tt-bar i { position: absolute; inset: 0; background: #E0533F; transform-origin: left; transform: scaleX(0); transition: transform .5s cubic-bezier(.16,1,.3,1); }
 .tt-s { color: #9AA0AB; font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; }
+
+/* sound toggle: a speaker whose bars move while sound is on */
+.rtool .snd-ico { width: 18px; height: 18px; stroke: none; }
+.snd-ico .snd-bars path { transform-box: fill-box; transform-origin: 50% 50%; }
+html.motion [data-sound-toggle]:not(.off) .snd-bars .b1 { animation: snd 1.1s ease-in-out infinite; }
+html.motion [data-sound-toggle]:not(.off) .snd-bars .b2 { animation: snd 1.1s ease-in-out .18s infinite; }
+html.motion [data-sound-toggle]:not(.off) .snd-bars .b3 { animation: snd 1.1s ease-in-out .36s infinite; }
+@keyframes snd { 50% { transform: scaleY(.45); } }
+.snd-ico .snd-x { display: none; }
+[data-sound-toggle].off .snd-bars { display: none; }
+[data-sound-toggle].off .snd-x { display: inline; }
+.p-tool[data-sound-toggle].off span::after { content: " off"; }

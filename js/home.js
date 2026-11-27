@@ -383,6 +383,7 @@
     if (opening && opening.progress() < 1) { opening.progress(1); busy = false; }
     if (busy) return;
     busy = true; stopAuto(); ctag.classList.remove('on');
+    window.ndSfx && ndSfx.play('whoosh', { d: 1.2, v: 1.1 });
     if (float) putBack(true);
     const go = () => {
       scrollTo(0, 0); window.ndLenis && ndLenis.scrollTo(0, { immediate: true });
@@ -397,6 +398,7 @@
   const replay = () => {
     if (open || busy) return;
     busy = true; open = true; lock(true); running = true; requestAnimationFrame(loop);
+    window.ndSfx && ndSfx.play('whoosh', { d: .9 });
     if (!tl) build();
     gsap.set(intro, { visibility: 'visible' });
     tl.eventCallback('onComplete', null);
@@ -646,6 +648,8 @@
     const layer = n >= 1 && n <= 4 ? n - 1 : -1;
     if (!hasGsap || !motion) { OUT.fill(0); if (layer >= 0) OUT[layer] = 1; H.away = layer >= 0 ? 1 : 0; renderHow(); drawAnns(layer + 1); return; }
     const from = OUT.slice(), back = { k: 0 }, homeNeeded = from.some((v, i) => v > .01 && i !== layer);
+    // a sheet sliding out of the stack (or back in)
+    if (window.ndSfx) { if (homeNeeded) ndSfx.play('paper', { n: 2 }); if (layer >= 0) ndSfx.play('paper', { n: 4, delay: homeNeeded ? .35 : 0, gap: 0 }); }
     move = gsap.timeline({ onUpdate: renderHow });
     // the layer that was out goes home first
     if (homeNeeded) move.to(back, { k: 1, duration: .6, ease: 'power2.inOut', onUpdate: () => from.forEach((v, i) => { if (i !== layer) OUT[i] = v * (1 - back.k); }) });

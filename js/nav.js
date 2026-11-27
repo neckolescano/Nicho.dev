@@ -37,6 +37,7 @@
   <a class="rail-mark" href="${home || 'index.html'}" aria-label="Nicho.dev, back to the start"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><g class="mk-n"><path d="M11.4 10.4h1.1v19.6h-1.1z"/><path d="M8.6 29.5h6.6v.5H8.6z"/><path d="M8.6 10h5.2v.5H8.6z"/><path d="M11.4 10h4.3l13.2 20.4h-4.3z"/><path d="M27.8 10.4h1.1v20h-1.1z"/><path d="M25.2 10h6.4v.5h-6.4z"/></g><circle class="mk-dot" cx="33.4" cy="29.2" r="1.35"/></svg></a>
   <button class="rail-menu" aria-expanded="false" aria-controls="panel"><span class="burger" aria-hidden="true"><i></i><i></i></span><span class="rail-word">Index</span></button>
   <div class="rail-tools">
+    <button class="rtool" type="button" data-sound-toggle>${window.ndSfx ? window.ndSfx.icon : ''}<span class="sr">Sound</span></button>
     <button class="rtool" data-motion-toggle>${motionIcon}<span class="sr">Motion</span></button>
   </div>
 </aside>
@@ -57,7 +58,7 @@
   </nav>
   <div class="p-foot">
     <div class="mono"><a href="mailto:neckolescano36@gmail.com">Email ↗</a><a href="https://github.com/neckolescano" target="_blank" rel="noopener">GitHub ↗</a><a href="assets/Nicho-Lescano-Resume.pdf" download>Resume ↓</a></div>
-    <div class="p-tools"><button class="p-tool mono" type="button" data-motion-toggle><span>Motion</span></button></div>
+    <div class="p-tools"><button class="p-tool mono" type="button" data-sound-toggle><span>Sound</span></button><button class="p-tool mono" type="button" data-motion-toggle><span>Motion</span></button></div>
   </div>
 </div>`);
 
@@ -68,7 +69,10 @@
   /* ---------- panel open / close ---------- */
   const menu = document.querySelector('.rail-menu'), panel = document.getElementById('panel');
   let lenis = null;
+  const sfx = (n, o) => window.ndSfx && window.ndSfx.play(n, o);
+  window.ndSfx && window.ndSfx.wire();
   const setPanel = open => {
+    if (open !== root.classList.contains('panel-open')) sfx(open ? 'open' : 'close');
     root.classList.toggle('panel-open', open);
     menu.setAttribute('aria-expanded', open);
     panel.inert = !open;
@@ -197,7 +201,7 @@
     const samePage = url.pathname === location.pathname && url.search === location.search;
     if (samePage && url.hash) {   // a section on this sheet: glide to it
       const id = url.hash.slice(1);
-      if (document.getElementById(id)) { e.preventDefault(); setPanel(false); scrollToId(id); history.replaceState(null, '', url.hash); }
+      if (document.getElementById(id)) { e.preventDefault(); sfx('swish'); setPanel(false); scrollToId(id); history.replaceState(null, '', url.hash); }
       return;
     }
     if (samePage) { e.preventDefault(); setPanel(false); lenis ? lenis.scrollTo(0, { duration: 1.4 }) : scrollTo(0, 0); return; }
@@ -209,6 +213,7 @@
     const label = nameOf(url);
     store.set('nd-tx', JSON.stringify({ x: x / innerWidth, y: y / innerHeight, no: label[0], name: label[1] }));
     lenis && lenis.stop();
+    sfx('whoosh', { d: .6 });
     run(1, x, y, 720, label, () => (location.href = a.href));
   });
 
@@ -226,6 +231,7 @@
   }
   const toTinta = href => {
     lenis && lenis.stop();
+    sfx('whoosh', { d: 1.1, v: 1.2 });
     const v = document.createElement('div'); v.className = 'tinta-tx';
     v.innerHTML = '<div class="tt-in"><span class="mono tt-k">T-000</span><b>Tinta Studio</b><i class="tt-bar"><i></i></i><span class="mono tt-s">Opening the room</span></div>';
     document.body.appendChild(v);
@@ -235,6 +241,13 @@
     const minWait = new Promise(r => setTimeout(r, 900)), maxWait = new Promise(r => setTimeout(r, 3500));
     Promise.race([Promise.all([warmTinta(), minWait]), maxWait]).then(() => { bar.style.transform = 'scaleX(1)'; setTimeout(() => (location.href = href), 250); });
   };
+
+  // buttons and links on the sheets: a soft click (Tinta Studio has its own sounds)
+  if (!inTinta) document.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    const b = e.target.closest && e.target.closest('.btn, button, .p-case, .p-list a, .rail-mark, .how-tabs button, .pcard');
+    if (b && !b.matches('[data-sound-toggle], .rail-menu, .panel-close')) sfx('click');
+  }, { passive: true });
 
   // back/forward from the cache: take away any leftover ink
   addEventListener('pageshow', e => { if (e.persisted) { document.querySelectorAll('.tx, .tx-cap, .tinta-tx').forEach(n => n.remove()); root.classList.remove('tx-hold'); lenis && lenis.start(); } });

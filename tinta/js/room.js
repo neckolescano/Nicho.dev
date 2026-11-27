@@ -18,6 +18,7 @@ const roomEl = document.querySelector('.room');
 const loader = document.querySelector('.r-load');
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const G = window.gsap;
+const sfx = (n, o) => window.ndSfx && window.ndSfx.play(n, o);
 // ?shot: a still of the room for the About section (renders on demand, even in a background tab)
 if (/[?&]shot/.test(location.search)) window.__shot = home => { if (home && typeof home === 'object') Object.assign(cam, home); else if (home) { cam.px = HOME.pos.x; cam.py = HOME.pos.y; cam.pz = HOME.pos.z; cam.lx = HOME.look.x; cam.ly = HOME.look.y; cam.lz = HOME.look.z; } Object.assign(view, cam); for (let i = 0; i < 3; i++) frame(); return canvas; };
 const setLoad = p => { if (!loader) return; loader.style.setProperty('--p', p.toFixed(3)); const o = loader.querySelector('.rl-pct'); if (o) o.textContent = Math.round(p * 100); };
@@ -155,6 +156,7 @@ at(cyl(.052, .052, .006, mat('#3a2a1e', { roughness: 1 }), 24), 0, .108, 0, plan
 const sheets = {};
 const setFrame = f => { const t = spriteM.map; if (!t) return; t.offset.set((f % 10) * .1, 1 - (Math.floor(f / 10) + 1) * .25); };
 const plantNext = () => {
+  sfx('grow');
   sprite.i = (sprite.i + 1) % PLANTS.length; sprite.frame = -1; sprite.t0 = null;
   const id = PLANTS[sprite.i];
   if (!sheets[id]) {
@@ -770,6 +772,7 @@ const settleFolders = (instant) => folders.forEach(f => {
   });
 });
 const setDrawer = on => {
+  if (on !== drawerOpen) sfx(on ? 'drawerOpen' : 'drawerClose');
   drawerOpen = on; if (!on) { chosen = null; hoverFolder = null; }
   tween(drawer.position, { z: DR.z + (on ? DR.open : 0), duration: on ? 1.1 : .7, ease: on ? 'power3.out' : 'power3.inOut', overwrite: true, onUpdate: shadowsDirty });
   tween(drawerLight, { intensity: on ? .6 : 0, duration: .8 });
@@ -782,6 +785,7 @@ const drawerView = () => {
   camTo(V3(c.x + side, c.y + .62 + low * .4, c.z + .62 + low), V3(c.x + side, c.y - low, c.z - .02));
 };
 const phoneUpNow = () => {
+  sfx('pick');
   phoneUp = true;
   const to = { x: .48, y: DESK_Y + .2, z: .3 };
   tween(phone.position, { ...to, duration: .9, ease: 'power3.out', overwrite: true, onUpdate: shadowsDirty });
@@ -825,13 +829,13 @@ const boardView = () => {
 /* ---------- light switch ---------- */
 let roomLit = false;
 const toggleRoom = () => {
-  roomLit = !roomLit;
+  roomLit = !roomLit; sfx(roomLit ? 'switchOn' : 'switchOff'); roomLit && sfx('hum', { delay: .05 });
   tween(rocker.rotation, { x: roomLit ? -.2 : .2, duration: .15, ease: 'power2.out' });
   tween(LK, { ceil: roomLit ? 1 : 0, duration: roomLit ? .35 : .5, ease: roomLit ? 'steps(4)' : 'power2.out', onUpdate: () => lightsTo(LK) });
   shadowsDirty();
 };
 let lampOn = true;
-const toggleLamp = () => { lampOn = !lampOn; tween(LK, { lamp: lampOn ? 1 : 0, duration: .5, onUpdate: () => { lightsTo(LK); shadowsDirty(); } }); };
+const toggleLamp = () => { lampOn = !lampOn; sfx(lampOn ? 'switchOn' : 'switchOff'); tween(LK, { lamp: lampOn ? 1 : 0, duration: .5, onUpdate: () => { lightsTo(LK); shadowsDirty(); } }); };
 
 /* ---------- what can be looked at ---------- */
 const layersHref = id => `index.html?project=${id}`;
@@ -882,14 +886,18 @@ hots.innerHTML = SPOTS.map((s, i) => `<button class="hs${s.side === 'left' ? ' l
 const hsEls = [...hots.children];
 const wp = new THREE.Vector3();
 const HS_DX = 0, HS_DY = 18;
-const placeHots = () => SPOTS.forEach((s, i) => {
-  s.obj.localToWorld(wp.set(...s.at)); wp.project(camera);
-  const el = hsEls[i];
-  // the dot sits a little to the side of the object, tied to it by a short line, so it never covers it
-  const dx = 0;
-  el.style.transform = `translate(${((wp.x + 1) / 2 * canvas.clientWidth + dx).toFixed(1)}px, ${((1 - wp.y) / 2 * canvas.clientHeight - HS_DY).toFixed(1)}px)`;
-  el.style.visibility = wp.z < 1 ? 'visible' : 'hidden';
-});
+const hsLast = [];
+const placeHots = () => {
+  const cw = canvas.clientWidth, ch = canvas.clientHeight;
+  SPOTS.forEach((s, i) => {
+    s.obj.localToWorld(wp.set(...s.at)); wp.project(camera);
+    const el = hsEls[i], L = hsLast[i] || (hsLast[i] = { x: NaN, y: NaN, v: null });
+    const x = Math.round((wp.x + 1) / 2 * cw * 2) / 2, y = Math.round(((1 - wp.y) / 2 * ch - HS_DY) * 2) / 2, v = wp.z < 1;
+    // only touch the page when a dot has actually moved, so a still room costs nothing here
+    if (x !== L.x || y !== L.y) { el.style.transform = `translate3d(${x}px, ${y}px, 0)`; L.x = x; L.y = y; }
+    if (v !== L.v) { el.style.visibility = v ? 'visible' : 'hidden'; L.v = v; }
+  });
+};
 
 /* ---------- the card ---------- */
 const pad2 = n => String(n).padStart(2, '0');
@@ -982,6 +990,7 @@ const phoneUI = (() => {
   };
   const paint = () => dots.forEach((d, i) => d.classList.toggle('on', i < code.length));
   const openNotes = () => {
+    sfx('app'); sfx('love', { delay: .3 });
     el.querySelector('.pu-letter').innerHTML = esc(noteText).split(/\n{2,}/).map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
     screen(notes);
     if (G && motion) { G.fromTo(notes, { scale: .2, opacity: 0, transformOrigin: '18% 22%' }, { scale: 1, opacity: 1, duration: .45, ease: 'power3.out' }); G.from(notes.querySelectorAll('.pu-letter p'), { opacity: 0, y: 8, duration: .6, stagger: .15, delay: .25 }); }
@@ -993,6 +1002,7 @@ const phoneUI = (() => {
   };
   const press = async k => {
     if (busy) return;
+    sfx(k === 'del' ? 'tick' : 'key', { k, gap: 0 });
     if (k === 'del') { code = code.slice(0, -1); paint(); return; }
     if (code.length >= 4) return;
     code += k; paint();
@@ -1001,10 +1011,10 @@ const phoneUI = (() => {
     try {
       noteText = await unseal(code);
       phoneOpen = true; if (lockImg.complete) drawLock(lockImg);
-      dotsBox.classList.add('ok');
+      dotsBox.classList.add('ok'); sfx('unlock', { delay: .05 });
       setTimeout(() => { goHome(); hearts(); busy = false; }, 380);
     } catch {
-      dotsBox.classList.add('no'); setTimeout(() => { dotsBox.classList.remove('no'); code = ''; paint(); busy = false; }, 600);
+      sfx('wrong', { delay: .05 }); dotsBox.classList.add('no'); setTimeout(() => { dotsBox.classList.remove('no'); code = ''; paint(); busy = false; }, 600);
     }
   };
   el.addEventListener('click', e => {
@@ -1035,6 +1045,7 @@ const phoneUI = (() => {
 })();
 // a few small hearts float up from the phone when it opens
 const hearts = () => {
+  sfx('sparkle', { n: 10, delay: .1 });
   if (!G || !motion) return;
   const r = roomEl.querySelector('.phone-ui').getBoundingClientRect(), rr = roomEl.getBoundingClientRect();
   for (let i = 0; i < 16; i++) {
@@ -1047,6 +1058,7 @@ const hearts = () => {
 };
 // Belle celebrates: only the one who knows the passcode ever sees this
 const belleCelebrates = () => {
+  sfx('sparkle', { n: 18 }); sfx('love', { delay: .2 }); sfx('pop', { delay: .1 });
   kcLit = true;
   if (!G || !motion) return;
   const y0 = SHELF_Y - .016;
@@ -1072,6 +1084,7 @@ const belleCelebrates = () => {
 // no card beside the phone: everything happens on its screen
 const phoneCard = () => { card.innerHTML = ''; };
 const choose = f => {
+  if (f || chosen) sfx('paper', { n: f ? 4 : 2 });
   chosen = f; settleFolders(); drawerCard();
   if (!f) { drawerView(); return; }
   // lean in so the proofs can be read
@@ -1101,14 +1114,14 @@ const noteView = n => {
   const sx = wide() ? .14 : 0, dy = wide() ? 0 : -.06;
   camTo(V3(p.x + sx, p.y + .16 + dy, p.z + .62), V3(p.x + sx, p.y + dy, p.z));
 };
-const pickNote = n => { chosenNote = n; settleNotes(); boardCard(); if (focus && focus.kind === 'board') n ? noteView(n) : boardView(); };
+const pickNote = n => { sfx(n ? 'pick' : 'swish'); chosenNote = n; settleNotes(); boardCard(); if (focus && focus.kind === 'board') n ? noteView(n) : boardView(); };
 
 const openDesk = () => {
   // fly into the laptop screen, then the screen becomes a full desktop (js/os.js)
   const p = new THREE.Vector3(); lapScreen.getWorldPosition(p); const n = new THREE.Vector3(); lapScreen.getWorldDirection(n);
   roomEl.classList.add('desk-mode');
   const fade = document.querySelector('.r-fade');
-  const show = () => { if (window.ndOS) window.ndOS.open(leaveDesk); };
+  const show = () => { if (window.ndOS) { window.ndOS.open(leaveDesk); sfx('boot'); } };
   if (!G || !motion) { show(); return; }
   G.timeline()
     .to(cam, { px: p.x + n.x * .55, py: p.y + n.y * .55, pz: p.z + n.z * .55, lx: p.x, ly: p.y, lz: p.z, duration: .9, ease: 'power2.inOut', overwrite: true })
@@ -1119,6 +1132,7 @@ const openDesk = () => {
 };
 // leaving the desktop: the camera pulls back out of the screen into the room
 const leaveDesk = () => {
+  sfx('exit'); sfx('whoosh', { d: .9, v: .5, delay: .1 });
   roomEl.classList.remove('desk-mode');
   if (focus && focus.kind === 'desk') { focus = null; roomEl.classList.remove('focused'); hsEls.forEach(el => el.classList.remove('on')); }
   camTo(HOME.pos, HOME.look, 1.3);
@@ -1147,6 +1161,7 @@ const leaveFocus = was => {
 };
 const look = s => {
   if (introRunning && introTl) introTl.progress(1);   // a click during the intro skips to the lit room
+  if (!['lamp', 'switch', 'drawer'].includes(s.kind)) sfx('whoosh', { d: s.kind === 'dive' ? 1.4 : .7, v: s.kind === 'dive' ? 1.2 : .55 });
   if (s.kind === 'lamp') { toggleLamp(); return; }
   if (s.kind === 'switch') { toggleRoom(); return; }
   if (s.kind === 'dive') { dive(); return; }
@@ -1168,12 +1183,16 @@ const look = s => {
 };
 const unfocus = () => {
   if (!focus) return;
+  sfx('whoosh', { d: .6, v: .45 });
   const was = focus; leaveFocus(was);
   focus = null; roomEl.classList.remove('focused'); hsEls.forEach(el => el.classList.remove('on'));
   camTo(HOME.pos, HOME.look, 1.2);
   const i = SPOTS.indexOf(was); hsEls[i] && hsEls[i].focus({ preventScroll: true });
 };
 hsEls.forEach((el, i) => el.addEventListener('click', e => { e.stopPropagation(); look(SPOTS[i]); }));
+hsEls.forEach(el => el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') sfx('tick', { v: .6, gap: 80 }); }));
+// the sound toggle, top right (the site rail is hidden here)
+const sndBtn = document.querySelector('.r-sound'); if (sndBtn && window.ndSfx) { sndBtn.insertAdjacentHTML('afterbegin', window.ndSfx.icon); window.ndSfx.wire(sndBtn.parentNode); }
 addEventListener('keydown', e => {
   if (e.key !== 'Escape' || !focus) return;
   if (focus.kind === 'phone' || focus.kind === 'desk') unfocus();
@@ -1232,7 +1251,7 @@ canvas.addEventListener('pointermove', e => {
     if (ray.ray.intersectPlane(boardPlane, dragHit)) {
       board.worldToLocal(local.copy(dragHit));
       const o = pinDrag.o;
-      if (!pinDrag.moved) { pinDrag.moved = true; pinDrag.off = [o.position.x - local.x, o.position.y - local.y]; document.body.classList.add('dragging'); tween(o.position, { z: .05, duration: .2 }); tween(o.scale, { x: 1.06, y: 1.06, z: 1, duration: .2 }); }
+      if (!pinDrag.moved) { sfx('pin'); pinDrag.moved = true; pinDrag.off = [o.position.x - local.x, o.position.y - local.y]; document.body.classList.add('dragging'); tween(o.position, { z: .05, duration: .2 }); tween(o.scale, { x: 1.06, y: 1.06, z: 1, duration: .2 }); }
       const mx = BW / 2 - .1, my = BH / 2 - .08;
       o.position.x = Math.max(-mx, Math.min(mx, local.x + pinDrag.off[0])); o.position.y = Math.max(-my, Math.min(my, local.y + pinDrag.off[1]));
       if (notes.includes(o)) restring();
@@ -1242,6 +1261,7 @@ canvas.addEventListener('pointermove', e => {
   }
   if (dragging) {
     if (!dragging.userData.moved && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 5) return;
+    if (!dragging.userData.moved) sfx('pick');
     dragging.userData.moved = true; document.body.classList.add('dragging');
     setRay(e);
     if (ray.ray.intersectPlane(dragPlane, dragHit)) {
@@ -1270,6 +1290,7 @@ const endDrag = e => {
   const moved = dragging.userData.moved, f = dragging;
   dragging = null; document.body.classList.remove('dragging');
   if (moved) {
+    sfx('drop');
     // it stays where it was dropped, landing with a slight new turn
     tween(f.rotation, { y: f.rotation.y + (Math.random() - .5) * .12, duration: .35, ease: 'power2.out' });
     // an open envelope that is dragged away closes and stays where it was dropped
@@ -1288,6 +1309,7 @@ const endPin = () => {
   if (!pinDrag) return false;
   const { o, moved } = pinDrag; pinDrag = null;
   if (!moved) return false;   // a plain press: the click picks the note
+  sfx('pin');
   document.body.classList.remove('dragging');
   // pinned again where it was dropped, at a slightly new angle, like a real board
   const re = () => notes.includes(o) && restring();
@@ -1311,9 +1333,13 @@ const clock = new THREE.Clock();
 let visible = true;
 document.addEventListener('visibilitychange', () => (visible = !document.hidden));
 const qs = { n: 0, sum: 0 };
+let tuneStep = 0;
 const tune = avg => {
-  if (avg > 1 / 40 && maxDpr > 1) { maxDpr = 1; renderer.setPixelRatio(1); resize(); }
-  if (avg > 1 / 28) { renderer.shadowMap.enabled = false; scene.traverse(o => o.material && (o.material.needsUpdate = true)); }
+  // step 1: fewer pixels on a high-density screen; step 2: a little under 1x; step 3: no shadows
+  if (avg > 1 / 42 && tuneStep === 0 && maxDpr > 1) { tuneStep = 1; maxDpr = 1; renderer.setPixelRatio(1); resize(); return true; }
+  if (avg > 1 / 34 && tuneStep <= 1) { tuneStep = 2; renderer.setPixelRatio(.85); resize(); return true; }
+  if (avg > 1 / 28 && tuneStep <= 2 && renderer.shadowMap.enabled) { tuneStep = 3; renderer.shadowMap.enabled = false; scene.traverse(o => o.material && (o.material.needsUpdate = true)); return true; }
+  return false;
 };
 let firstFrame = null;
 const loop = () => { requestAnimationFrame(loop); if (visible) frame(); };
@@ -1334,18 +1360,27 @@ const frame = () => {
     for (let i = 0; i < dustN; i++) { let y = d.getY(i) + dt * .012; if (y > DESK_Y + .65) y = DESK_Y; d.setY(i, y); d.setX(i, d.getX(i) + Math.sin(t + i) * dt * .003); }
     d.needsUpdate = true;
   }
+  // the laptop desktop covers the whole screen: no need to draw the room behind it
+  if (window.ndOS && window.ndOS.isOpen && !introRunning) return;
   renderer.render(scene, camera);
   if (firstFrame) { const f = firstFrame; firstFrame = null; f(); }
   if (!embed) placeHots();
   if (phoneUI.on) phoneUI.place();
-  if (!introRunning && qs.n < 90 && document.visibilityState === 'visible') { qs.n++; qs.sum += dt; if (qs.n === 90) tune(qs.sum / 90); }
+  if (!introRunning && document.visibilityState === 'visible' && tuneStep < 3) { qs.n++; qs.sum += dt; if (qs.n === 120) { tune(qs.sum / 120); qs.n = 0; qs.sum = 0; } }
 };
 
 /* ---------- start: the drawing fades into the room, then the lights come on ---------- */
 const ready = () => roomEl.classList.add('ready');
 const finishLoader = () => { setLoad(1); loader && loader.classList.add('done'); canvas.classList.add('on'); };
+const warmUp = () => {
+  try {
+    renderer.compile(scene, camera);
+    scene.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; ms.forEach(m => ['map', 'emissiveMap', 'roughnessMap', 'normalMap', 'alphaMap'].forEach(k => m[k] && m[k].isTexture && m[k].image && renderer.initTexture(m[k]))); });
+  } catch {}
+};
 const start = () => {
   resize();
+  warmUp();
   if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvas); else addEventListener('resize', resize);
   const ON = { hemi: 1, win: 1, strip: 1, wash: 1, screen: 1, lamp: 1, lap: 1, ceil: 0 };
   if (!G || !motion || embed) {

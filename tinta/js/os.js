@@ -466,6 +466,7 @@ github.com/neckolescano
   const setTitle = (key, t) => { const o = wins[key]; if (!o) return; o.title = t; $('.os-title span', o.el).textContent = t; o.el.setAttribute('aria-label', t); };
   const openApp = key => {
     fly(null); ctx(null);
+    window.ndSfx && ndSfx.play(wins[key] ? 'tick' : 'app');
     let o = wins[key];
     const fresh = !o;
     if (fresh) o = makeWin(key, APPS[key].t, APPS[key].icon, key === 'garden' && !st.opened ? { ...WIN0 } : null);
@@ -482,7 +483,7 @@ github.com/neckolescano
     if (window.ndPixels) { try { window.ndPixels(1, innerWidth / 2, innerHeight / 2, 620, null, go, '#07080A'); } catch { go(); } setTimeout(go, 1100); return; }
     go();
   };
-  const closeApp = key => { const o = wins[key]; if (!o) return; o.el.classList.remove('in'); const n = o.el; setTimeout(() => n.remove(), 180); delete wins[key]; if (top === key) top = null; mark(); changed(); };
+  const closeApp = key => { const o = wins[key]; if (!o) return; window.ndSfx && ndSfx.play('close'); o.el.classList.remove('in'); const n = o.el; setTimeout(() => n.remove(), 180); delete wins[key]; if (top === key) top = null; mark(); changed(); };
   const toggleApp = key => {
     const o = wins[key];
     if (!o) { key === 'notepad' ? openNote('Build log.txt', BUILD_LOG) : openApp(key); return; }
@@ -593,7 +594,7 @@ github.com/neckolescano
     o.doc = doc || null; o.name = name;
     const ta = $('textarea', o.el); ta.value = text; ta.scrollTop = 0;
     setTitle('notepad', name + ' - Notepad');
-    o.el.hidden = false; focusWin('notepad'); mark();
+    o.el.hidden = false; focusWin('notepad'); mark(); window.ndSfx && ndSfx.play('app');
     if (!text) setTimeout(() => ta.focus(), 50);
   };
 
