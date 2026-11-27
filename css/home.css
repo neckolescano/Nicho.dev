@@ -600,3 +600,6 @@ body.home { background: #07080A; }
   .plate .spec-links .btn { padding: 12px 14px; font-size: 11px; letter-spacing: .08em; }
 }
 .g-cover img { object-position: center; }
+
+.how-ann .w { display: inline-block; font-style: normal; will-change: transform, opacity; }
+.how-ann b { min-width: 1ch; }

@@ -622,6 +622,14 @@
     });
   };
   const clearAnns = () => { annOn = -1; annEls = []; lines.innerHTML = ''; anns.innerHTML = ''; };
+  // a label title arrives as drafting glyphs that settle, left to right, into the word
+  const decode = el => {
+    if (!el) return;
+    const end = el.dataset.t || (el.dataset.t = el.textContent), glyphs = '/\|_-+#<>01';
+    let n = 0; const steps = 12;
+    const go = () => { if (!el.isConnected) return; n++; el.textContent = end.split('').map((c, i) => (c === ' ' || i < end.length * n / steps) ? c : glyphs[(Math.random() * glyphs.length) | 0]).join(''); if (n < steps) setTimeout(go, 30); else el.textContent = end; };
+    go();
+  };
   const drawAnns = n => {
     clearAnns(); if (n < 1) return;
     annOn = n - 1;
@@ -629,15 +637,23 @@
       const ns = 'http://www.w3.org/2000/svg', path = document.createElementNS(ns, 'path'), ring = document.createElementNS(ns, 'circle'), dot = document.createElementNS(ns, 'circle');
       ring.setAttribute('class', 'ring'); ring.setAttribute('r', 7); dot.setAttribute('r', 2.6);
       lines.append(path, ring, dot);
-      const el = document.createElement('div'); el.className = 'how-ann'; el.innerHTML = `<b>${label}</b><span>${text}</span>`; anns.appendChild(el);
+      const el = document.createElement('div'); el.className = 'how-ann';
+      // the description is split into words so they can rise in one after another
+      el.innerHTML = `<b>${label}</b><span>${text.split(' ').map(w => `<i class="w">${w}</i>`).join(' ')}</span>`; anns.appendChild(el);
       return { path, ring, dot, label: el };
     });
     placeAnns();
     if (hasGsap && motion) annEls.forEach((e, k) => {
-      const len = e.path.getTotalLength();
-      gsap.fromTo(e.path, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: .6, delay: .05 + k * .09, ease: 'power2.out' });
-      gsap.fromTo([e.dot, e.ring], { opacity: 0 }, { opacity: 1, duration: .3, delay: k * .09 });
-      gsap.fromTo(e.label, { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: .5, delay: .3 + k * .09, ease: 'power2.out' });
+      // one part at a time: the dot pops and pings, the line runs out to the label, the title decodes, then the words rise in
+      const at = .05 + k * .16, len = e.path.getTotalLength();
+      const tl = gsap.timeline({ delay: at });
+      tl.fromTo(e.dot, { attr: { r: 0 }, opacity: 1 }, { attr: { r: 2.6 }, duration: .35, ease: 'back.out(4)' }, 0)
+        .fromTo(e.ring, { attr: { r: 2 }, opacity: .9 }, { attr: { r: 15 }, opacity: 0, duration: .6, ease: 'power2.out' }, 0)
+        .to(e.ring, { attr: { r: 7 }, opacity: .55, duration: .45, ease: 'power2.out' }, .6)
+        .fromTo(e.path, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: .55, ease: 'power2.inOut' }, .12)
+        .set(e.label, { opacity: 1 }, .5)
+        .call(() => { decode(e.label.querySelector('b')); window.ndSfx && ndSfx.play('hover', { f: [659, 784, 880, 1047][k % 4], gap: 0 }); }, null, .5)
+        .fromTo(e.label.querySelectorAll('.w'), { opacity: 0, y: 7, filter: 'blur(4px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: .45, stagger: .035, ease: 'power2.out', clearProps: 'filter' }, .62);
     }); else annEls.forEach(e => (e.label.style.opacity = 1));
   };
   // one layer at a time: the last one slides home, then the next slides out and its lines draw
